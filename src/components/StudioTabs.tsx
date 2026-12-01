@@ -2,7 +2,7 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { Image as ImageIcon, Type, Wand2 } from "lucide-react";
 
 const tabs = [
-  { to: "/image", label: "توليد بالذكاء", icon: ImageIcon },
+  { to: "/image", label: "توليد", icon: ImageIcon },
   { to: "/tools", label: "أدوات", icon: Wand2 },
   { to: "/editor", label: "المحرر", icon: Type },
 ] as const;
