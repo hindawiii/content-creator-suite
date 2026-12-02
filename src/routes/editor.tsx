@@ -7,8 +7,11 @@ import { StudioTabs } from "@/components/StudioTabs";
 import { Button, Card, Label, PageHeader, Select, Textarea } from "@/components/ui";
 import { BADGE_PAD, BADGE_PRESETS, FONTS, LINE_HEIGHT, newLayer, renderDesign, type Layer } from "@/lib/designEditor";
 import { downloadBlob, loadImage } from "@/lib/imageTools";
+import { listAdDesigns } from "@/lib/productAds";
 
 export const Route = createFileRoute("/editor")({
+  validateSearch: (search: Record<string, unknown>): { ad?: string } =>
+    typeof search.ad === "string" ? { ad: search.ad } : {},
   head: () => ({
     meta: [
       { title: "محرر النصوص والشارات — Post On" },
@@ -30,6 +33,7 @@ const SIZES = [
 ];
 
 function EditorPage() {
+  const { ad } = Route.useSearch();
   const [img, setImg] = useState<HTMLImageElement | null>(null);
   const [dims, setDims] = useState({ w: 1080, h: 1080 });
   const [bg, setBg] = useState("#0f2a3d");
@@ -47,6 +51,28 @@ function EditorPage() {
     ro.observe(stage.current);
     return () => ro.disconnect();
   }, []);
+
+  useEffect(() => {
+    if (!ad) return;
+    let active = true;
+    let url = "";
+    listAdDesigns().then(async (designs) => {
+      const design = designs.find((d) => d.id === ad);
+      if (!design) throw new Error("التصميم غير موجود على هذا الجهاز");
+      if (!active) return;
+      url = URL.createObjectURL(design.blob);
+      const image = await loadImage(url);
+      if (!active) return;
+      setImg(image);
+      setDims({ w: image.naturalWidth, h: image.naturalHeight });
+      setLayers([
+        ...(design.title ? [newLayer("text", design.title, { y: 0.14, size: 65 })] : []),
+        ...(design.offer ? [newLayer("badge", design.offer, { y: 0.27 })] : []),
+      ]);
+      setSel(null);
+    }).catch((e) => { if (active) toast.error(e instanceof Error ? e.message : "تعذر فتح التصميم"); });
+    return () => { active = false; if (url) URL.revokeObjectURL(url); };
+  }, [ad]);
 
   const current = layers.find((l) => l.id === sel) ?? null;
   const update = (patch: Partial<Layer>) =>
@@ -71,15 +97,18 @@ function EditorPage() {
   function onDown(e: RPE, id: string) {
     e.stopPropagation();
     setSel(id);
-    const r = stage.current!.getBoundingClientRect();
-    const l = layers.find((x) => x.id === id)!;
+    const element = stage.current;
+    const l = layers.find((x) => x.id === id);
+    if (!element || !l) return;
+    const r = element.getBoundingClientRect();
     drag.current = { id, dx: (e.clientX - r.left) / r.width - l.x, dy: (e.clientY - r.top) / r.height - l.y };
     (e.target as HTMLElement).setPointerCapture(e.pointerId);
   }
   function onMove(e: RPE) {
     const d = drag.current;
-    if (!d) return;
-    const r = stage.current!.getBoundingClientRect();
+    const element = stage.current;
+    if (!d || !element) return;
+    const r = element.getBoundingClientRect();
     const x = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width - d.dx));
     const y = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height - d.dy));
     setLayers((ls) => ls.map((l) => (l.id === d.id ? { ...l, x, y } : l)));

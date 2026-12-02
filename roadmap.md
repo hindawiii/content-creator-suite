@@ -4,8 +4,10 @@
 - [x] Phase 3: schedule reminders that fire with the app closed
 - [x] Phase 4: publishing UX — remove fake "connected accounts" toggles, fix share links, update privacy/terms
 - [x] Studio Phase 1: free image tools page — background removal (PNG), vectorize to SVG, format convert/compress
-- [ ] Studio Phase 2: Canva-like layer editor (Arabic text, badges) — awaits approval
-- [ ] Studio Phase 3: product ad studio (2–4 ad images) — awaits approval
+- [x] Studio Phase 2: navigation consolidation + Arabic layer editor
+- [x] Studio Phase 2 continuation: product ads (1/2/4 images), editor handoff and local persistence — local flow verified
+- [ ] Verify paid/BYOK Gemini ad backgrounds against real provider — blocked: user key and available provider credit required
+- [ ] Studio Phase 3: hook auditor, carousel and video ad presets — awaits approval
 - [ ] Studio Phase 4: ghost mannequin studio — awaits approval
 - [ ] Studio Phase 5: spotlight tour + floating AI helper — awaits approval
 - [ ] Verify link share preview (logo image) — blocked: app not published yet
