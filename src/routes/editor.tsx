@@ -65,7 +65,7 @@ function EditorPage() {
       if (!active) return;
       setImg(image);
       setDims({ w: image.naturalWidth, h: image.naturalHeight });
-      setLayers([
+      setLayers(design.layers ?? [
         ...(design.title ? [newLayer("text", design.title, { y: 0.14, size: 65 })] : []),
         ...(design.offer ? [newLayer("badge", design.offer, { y: 0.27 })] : []),
       ]);

@@ -1,4 +1,5 @@
 import { loadImage } from "@/lib/imageTools";
+import type { Layer } from "@/lib/designEditor";
 
 export const AD_COUNTS = [1, 2, 4] as const;
 export type AdCount = (typeof AD_COUNTS)[number];
@@ -49,7 +50,7 @@ export async function composeProductAd(opts: {
   return new Promise((resolve, reject) => canvas.toBlob((b) => b ? resolve(b) : reject(new Error("فشل تصدير الإعلان")), "image/png"));
 }
 
-export interface AdDesign { id: string; blob: Blob; title: string; offer: string; prompt: string }
+export interface AdDesign { id: string; blob: Blob; title: string; offer: string; prompt: string; layers?: Layer[]; kind?: "carousel" }
 function openAdsDb(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     const req = indexedDB.open("poston-product-ads", 1);

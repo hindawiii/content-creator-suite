@@ -48,7 +48,7 @@ function AdsPage() {
   useEffect(() => {
     mounted.current = true;
     listAdDesigns().then((designs) => {
-      if (mounted.current) setResults(designs.reverse().map((d) => ({ ...d, url: objectUrl(d.blob) })));
+      if (mounted.current) setResults(designs.filter((d) => d.kind !== "carousel").reverse().map((d) => ({ ...d, url: objectUrl(d.blob) })));
     }).catch(() => { if (mounted.current) setError("تعذر قراءة التصاميم المحفوظة على هذا الجهاز"); });
     return () => { mounted.current = false; stopped.current = true; urls.current.forEach((u) => URL.revokeObjectURL(u)); urls.current.clear(); };
   }, []);
