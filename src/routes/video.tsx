@@ -19,6 +19,7 @@ import { pollinationsVideo } from "@/services/pollinations";
 import { puterVideo } from "@/services/puter";
 import { settingsStore, videosStore, type VideoRecord } from "@/services/storage";
 import { saveVideo, resolveVideoUrl, deleteVideo } from "@/services/videoVault";
+import { VideoAdBuilder } from "@/components/VideoAdBuilder";
 
 export const Route = createFileRoute("/video")({
   head: () => ({
@@ -162,12 +163,15 @@ function VideoPage() {
         </div>
       </div>
 
+      <VideoAdBuilder aspect={aspect} disabled={loading} onApply={(text) => { setPrompt(text); toast.success("تم وضع وصف الإعلان؛ راجعه ثم اضغط توليد الفيديو"); }} />
+
       <div className="grid gap-5 lg:grid-cols-2">
         <Card>
           <div className="space-y-4">
             <div>
               <Label>وصف الفيديو</Label>
               <Textarea
+                aria-label="وصف الفيديو"
                 value={prompt}
                 onChange={(e) => setPrompt(e.target.value)}
                 rows={4}

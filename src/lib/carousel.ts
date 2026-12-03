@@ -31,9 +31,16 @@ export async function makeCarouselDesign(text: string, index: number, total: num
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("تعذر تجهيز الشرائح");
   const css = getComputedStyle(document.documentElement);
-  const bg = css.getPropertyValue("--surface").trim();
-  const color = css.getPropertyValue("--foreground").trim();
-  const accent = css.getPropertyValue("--accent").trim();
+  // Resolve semantic tokens to hex so the editor's native color inputs stay valid.
+  const tokenColor = (name: string) => {
+    ctx.fillStyle = css.getPropertyValue(name).trim();
+    ctx.fillRect(0, 0, 1, 1);
+    const pixel = ctx.getImageData(0, 0, 1, 1).data;
+    return `#${Array.from(pixel).slice(0, 3).map((n) => n.toString(16).padStart(2, "0")).join("")}`;
+  };
+  const bg = tokenColor("--surface");
+  const color = tokenColor("--foreground");
+  const accent = tokenColor("--accent");
   let size = 64;
   let lines: string[] = [];
   for (; size >= 24; size -= 2) {
@@ -45,7 +52,7 @@ export async function makeCarouselDesign(text: string, index: number, total: num
   const layers: Layer[] = [
     newLayer("text", "Post On", { y: 0.1, size: 32, color: accent, shadow: false }),
     newLayer("text", lines.join("\n"), { y: 0.48, size, weight: 700, color, shadow: false }),
-    newLayer("text", `${index + 1} / ${total}`, { y: 0.9, size: 30, color: accent, shadow: false }),
+    newLayer("text", `الشريحة ${index + 1} من ${total}`, { y: 0.9, size: 30, color: accent, shadow: false }),
   ];
   const blob = await renderDesign({ width: 1080, height, bg, layers: [] });
   const exported = await renderDesign({ width: 1080, height, bg, layers });

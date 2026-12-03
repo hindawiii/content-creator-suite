@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { AppLayout } from "@/components/AppLayout";
 import { Card, PageHeader, Button, Input, Label } from "@/components/ui";
 import {
@@ -30,6 +30,7 @@ import { SmartResizeModal } from "@/components/SmartResizeModal";
 import { Badge } from "@/components/ui";
 import { postsStore, analyticsStore, setPreviewDraft } from "@/services/storage";
 import { PLATFORM_LIMITS, SWEET_SPOTS, sweetStatus } from "@/utils/platformLimits";
+import { WritingStudio } from "@/components/WritingStudio";
 
 const TIPS = [
   "افتح بسؤال أو رقم صادم — أول سطر يقرر إذا يكمل القارئ أم لا.",
@@ -88,7 +89,8 @@ function WritePage() {
   const [tags, setTags] = useState<string[]>([]);
   const [source, setSource] = useState<"groq" | "together" | "fallback" | undefined>();
   const [saved, setSaved] = useState(false);
-  const tip = useMemo(() => TIPS[Math.floor(Math.random() * TIPS.length)], []);
+  const [tip, setTip] = useState(TIPS[0]);
+  useEffect(() => { setTip(TIPS[Math.floor(Math.random() * TIPS.length)] ?? TIPS[0]); }, []);
   const limit = PLATFORM_LIMITS[platform];
   const chars = output.length + (tags.length ? tags.join(" ").length + 2 : 0);
   const overLimit = chars > limit;
@@ -146,7 +148,7 @@ function WritePage() {
       content: output,
       platform,
       tone,
-      aiGenerated: source !== "fallback",
+      aiGenerated: source === "groq" || source === "together",
       hashtags: tags,
     });
     analyticsStore.bumpPost(platform);
@@ -406,6 +408,8 @@ function WritePage() {
           )}
         </Card>
       </div>
+
+      <WritingStudio value={output} onChange={(text) => { setOutput(text); setSaved(false); setSource(undefined); }} />
 
       <div className="mt-6 rounded-xl border border-dashed border-accent/40 bg-accent/5 p-4 text-sm text-muted-foreground">
         💡 <strong className="text-foreground">وضع العميل الكامل:</strong> كل الطلبات تذهب مباشرة من
