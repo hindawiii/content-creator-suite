@@ -4,7 +4,12 @@
  */
 const MODEL = "gemini-2.5-flash-image";
 
-export async function geminiImage(opts: { apiKey: string; prompt: string }): Promise<string> {
+export async function geminiImage(opts: {
+  apiKey: string;
+  prompt: string;
+  sourceImage?: { mimeType: string; data: string };
+  aspectRatio?: string;
+}): Promise<string> {
   if (!opts.apiKey) throw new Error("missing_gemini_key");
   const res = await fetch(
     `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`,
@@ -12,8 +17,17 @@ export async function geminiImage(opts: { apiKey: string; prompt: string }): Pro
       method: "POST",
       headers: { "Content-Type": "application/json", "x-goog-api-key": opts.apiKey },
       body: JSON.stringify({
-        contents: [{ role: "user", parts: [{ text: opts.prompt }] }],
-        generationConfig: { responseModalities: ["TEXT", "IMAGE"] },
+        contents: [{
+          role: "user",
+          parts: [
+            ...(opts.sourceImage ? [{ inlineData: opts.sourceImage }] : []),
+            { text: opts.prompt },
+          ],
+        }],
+        generationConfig: {
+          responseModalities: ["TEXT", "IMAGE"],
+          ...(opts.aspectRatio ? { imageConfig: { aspectRatio: opts.aspectRatio } } : {}),
+        },
       }),
     },
   );

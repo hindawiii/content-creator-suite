@@ -38,7 +38,7 @@ const sections = [
   },
   {
     title: "٤. أطراف خارجية",
-    body: "عند التوليد يتصل متصفحك مباشرة بخدمات مثل Groq وTogether AI وPollinations وGoogle AI Studio وPuter. يخضع ما ترسله لسياسات خصوصية تلك الخدمات. وعند النشر تفتح أنت المنصة بنفسك، ولا نملك أي صلاحية على حساباتك فيها.",
+    body: "عند التوليد يتصل متصفحك مباشرة بخدمات مثل Groq وTogether AI وPollinations وGoogle AI Studio وPuter. يخضع ما ترسله لسياسات خصوصية تلك الخدمات. في استوديو الملابس تُرسل صورة القطعة التي تختارها إلى Gemini لإنشاء النتيجة، أما إعلانات المنتجات المحلية فلا ترفع صورة المنتج. وعند النشر تفتح أنت المنصة بنفسك، ولا نملك أي صلاحية على حساباتك فيها.",
   },
   {
     title: "٥. لا تتبّع ولا إعلانات",
@@ -57,7 +57,7 @@ const sections = [
 function PrivacyPage() {
   return (
     <AppLayout>
-      <PageHeader title="سياسة الخصوصية" subtitle="آخر تحديث: نوفمبر ٢٠٢٦" />
+      <PageHeader title="سياسة الخصوصية" subtitle="آخر تحديث: ديسمبر ٢٠٢٦" />
       <div className="space-y-4">
         {sections.map((s) => (
           <Card key={s.title}>

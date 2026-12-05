@@ -1,11 +1,12 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Image as ImageIcon, Type, Wand2, ShoppingBag } from "lucide-react";
+import { Image as ImageIcon, Type, Wand2, ShoppingBag, Shirt } from "lucide-react";
 
 const tabs = [
   { to: "/image", label: "توليد", icon: ImageIcon },
   { to: "/tools", label: "أدوات", icon: Wand2 },
   { to: "/editor", label: "المحرر", icon: Type },
   { to: "/ads", label: "إعلانات", icon: ShoppingBag },
+  { to: "/clothing", label: "ملابس", icon: Shirt },
 ] as const;
 
 /** Shared switcher that joins image generation and image tools into one Design Studio. */

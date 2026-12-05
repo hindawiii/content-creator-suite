@@ -14,6 +14,7 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AdsRouteImport } from './routes/ads'
 import { Route as AnalyticsRouteImport } from './routes/analytics'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as ClothingRouteImport } from './routes/clothing'
 import { Route as EditorRouteImport } from './routes/editor'
 import { Route as ImageRouteImport } from './routes/image'
 import { Route as LibraryRouteImport } from './routes/library'
@@ -51,6 +52,11 @@ const AnalyticsRoute = AnalyticsRouteImport.update({
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ClothingRoute = ClothingRouteImport.update({
+  id: '/clothing',
+  path: '/clothing',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EditorRoute = EditorRouteImport.update({
@@ -126,6 +132,7 @@ export interface FileRoutesByFullPath {
   '/ads': typeof AdsRoute
   '/analytics': typeof AnalyticsRoute
   '/auth': typeof AuthRoute
+  '/clothing': typeof ClothingRoute
   '/editor': typeof EditorRoute
   '/image': typeof ImageRoute
   '/library': typeof LibraryRoute
@@ -146,6 +153,7 @@ export interface FileRoutesByTo {
   '/ads': typeof AdsRoute
   '/analytics': typeof AnalyticsRoute
   '/auth': typeof AuthRoute
+  '/clothing': typeof ClothingRoute
   '/editor': typeof EditorRoute
   '/image': typeof ImageRoute
   '/library': typeof LibraryRoute
@@ -167,6 +175,7 @@ export interface FileRoutesById {
   '/ads': typeof AdsRoute
   '/analytics': typeof AnalyticsRoute
   '/auth': typeof AuthRoute
+  '/clothing': typeof ClothingRoute
   '/editor': typeof EditorRoute
   '/image': typeof ImageRoute
   '/library': typeof LibraryRoute
@@ -189,6 +198,7 @@ export interface FileRouteTypes {
     | '/ads'
     | '/analytics'
     | '/auth'
+    | '/clothing'
     | '/editor'
     | '/image'
     | '/library'
@@ -209,6 +219,7 @@ export interface FileRouteTypes {
     | '/ads'
     | '/analytics'
     | '/auth'
+    | '/clothing'
     | '/editor'
     | '/image'
     | '/library'
@@ -229,6 +240,7 @@ export interface FileRouteTypes {
     | '/ads'
     | '/analytics'
     | '/auth'
+    | '/clothing'
     | '/editor'
     | '/image'
     | '/library'
@@ -250,6 +262,7 @@ export interface RootRouteChildren {
   AdsRoute: typeof AdsRoute
   AnalyticsRoute: typeof AnalyticsRoute
   AuthRoute: typeof AuthRoute
+  ClothingRoute: typeof ClothingRoute
   EditorRoute: typeof EditorRoute
   ImageRoute: typeof ImageRoute
   LibraryRoute: typeof LibraryRoute
@@ -300,6 +313,13 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/clothing': {
+      id: '/clothing'
+      path: '/clothing'
+      fullPath: '/clothing'
+      preLoaderRoute: typeof ClothingRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/editor': {
@@ -402,6 +422,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdsRoute: AdsRoute,
   AnalyticsRoute: AnalyticsRoute,
   AuthRoute: AuthRoute,
+  ClothingRoute: ClothingRoute,
   EditorRoute: EditorRoute,
   ImageRoute: ImageRoute,
   LibraryRoute: LibraryRoute,

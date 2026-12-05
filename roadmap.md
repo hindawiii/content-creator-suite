@@ -9,6 +9,6 @@
 - [ ] Verify paid/BYOK Gemini ad backgrounds against real provider — blocked: user key and available provider credit required
 - [x] Studio Phase 3: local hook auditor, editable carousel with PNG/ZIP and editor handoff, four video ad prompt presets — verified on mobile/desktop
 - [ ] Verify real video output using ad presets — blocked: provider account/key with available credit required
-- [ ] Studio Phase 4: ghost mannequin studio — awaits approval
+- [x] Studio Phase 4: ghost mannequin studio — Gemini image-to-image, lighting/background presets, local gallery and editor handoff — mocked mobile flow verified; real provider requires user key/credit
 - [ ] Studio Phase 5: spotlight tour + floating AI helper — awaits approval
 - [ ] Verify link share preview (logo image) — blocked: app not published yet
