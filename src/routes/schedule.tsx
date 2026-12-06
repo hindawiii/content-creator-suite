@@ -124,13 +124,13 @@ function SchedulePage() {
         title="جدولة المحتوى"
         subtitle="خطط لمنشوراتك على كل المنصات من مكان واحد"
         action={
-          <Button onClick={() => setOpen(true)}>
+          <Button data-tour="schedule-add" onClick={() => setOpen(true)}>
             <Plus className="h-4 w-4" /> منشور مجدول
           </Button>
         }
       />
 
-      <Card className="!p-3">
+      <Card data-tour="schedule-reminders" className="!p-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex min-w-0 flex-1 items-center gap-2 text-sm">
             {push.state === "on" ? (
@@ -185,7 +185,7 @@ function SchedulePage() {
 
       <div className="mt-5" />
 
-      <Card>
+      <Card data-tour="schedule-calendar">
         <div className="mb-4 flex items-center justify-between">
           <button
             onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1))}
@@ -246,7 +246,7 @@ function SchedulePage() {
         </div>
       </Card>
 
-      <div className="mt-6">
+      <div data-tour="schedule-list" className="mt-6">
         <h2 className="mb-3 text-lg font-bold">قائمة المجدولة</h2>
         {scheduled.length === 0 ? (
           <EmptyState

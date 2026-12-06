@@ -295,7 +295,7 @@ function PublishPage() {
     return (
       <AppLayout>
         <PageHeader title="النشر" subtitle="لا يوجد محتوى جاهز للنشر بعد" />
-        <Card>
+        <Card data-tour="publish-empty">
           <div className="flex flex-col items-center gap-3 py-8 text-center">
             <PenLine className="h-10 w-10 text-accent opacity-70" />
             <p className="text-sm text-muted-foreground">
@@ -341,7 +341,7 @@ function PublishPage() {
 
       <div className="grid gap-5 lg:grid-cols-2">
         {/* Preview */}
-        <Card className="animate-in-up">
+        <Card data-tour="publish-preview" className="animate-in-up">
           <div className="mb-3 flex items-center gap-2">
             <PenLine className="h-4 w-4 text-accent" />
             <span className="font-semibold">معاينة المنشور</span>
@@ -482,7 +482,7 @@ function PublishPage() {
         </Card>
 
         {/* Platforms */}
-        <Card className="animate-in-up">
+        <Card data-tour="publish-platforms" className="animate-in-up">
           <div className="mb-3 flex items-center gap-2">
             <Share2 className="h-4 w-4 text-accent" />
             <span className="font-semibold">افتح المنصة وانشر</span>

@@ -67,7 +67,7 @@ export function WritingStudio({ value, onChange }: { value: string; onChange: (t
     if (text === undefined) throw new Error("الشريحة غير موجودة");
     return makeCarouselDesign(text, i, slides.length, height);
   }
-  return <section aria-label="أدوات تطوير المنشور" className="mt-8 space-y-6 border-t border-border pt-6">
+  return <section data-tour="writing-studio" aria-label="أدوات تطوير المنشور" className="mt-8 space-y-6 border-t border-border pt-6">
     <h2 className="text-xl font-bold">طوّر منشورك</h2>
     <label className="block space-y-2"><span className="font-semibold">نص المنشور للأدوات</span><Textarea aria-label="نص المنشور للأدوات" rows={4} value={value} onChange={(e) => onChange(e.target.value)} placeholder="اكتب نصك هنا أو استخدم المنشور المولّد" /></label>
     <div className="grid gap-6 lg:grid-cols-2">

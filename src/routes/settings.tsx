@@ -255,7 +255,7 @@ function SettingsPage() {
         subtitle="مفاتيح API، الاشتراك، وإدارة البيانات — كلها في متصفحك"
       />
 
-      <AccountCard plan={plan} />
+      <div data-tour="settings-account"><AccountCard plan={plan} /></div>
 
       {status.health === "none" && (
         <div className="mb-6 flex items-start gap-3 rounded-xl border border-warning/40 bg-warning/10 p-4 animate-fade-in">
@@ -270,7 +270,7 @@ function SettingsPage() {
         </div>
       )}
 
-      <Card className="mb-6">
+      <Card data-tour="settings-api" className="mb-6">
         <div className="mb-4 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <KeyRound className="h-4 w-4 text-accent" />
@@ -418,7 +418,7 @@ function SettingsPage() {
         </div>
       </Card>
 
-      <Card className="mb-6">
+      <Card data-tour="settings-model" className="mb-6">
         <div className="mb-4 flex items-center gap-2">
           <Zap className="h-4 w-4 text-accent" />
           <h2 className="text-lg font-bold">موديل الذكاء للنصوص</h2>
@@ -461,7 +461,7 @@ function SettingsPage() {
         </div>
       </Card>
 
-      <Card className="mb-6">
+      <Card data-tour="settings-media" className="mb-6">
         <div className="mb-4 flex items-center gap-2">
           <KeyRound className="h-4 w-4 text-accent" />
           <h2 className="text-lg font-bold">مفاتيح الوسائط (اختيارية)</h2>
@@ -589,7 +589,7 @@ function SettingsPage() {
         </div>
       </div>
 
-      <Card>
+      <Card data-tour="settings-backup">
         <Label>النسخ الاحتياطي وإدارة البيانات</Label>
         <p className="mb-3 text-sm text-muted-foreground">
           كل بياناتك محفوظة داخل هذا المتصفح فقط. صدّر نسخة احتياطية بشكل دوري، واستوردها على جهاز

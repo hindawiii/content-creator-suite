@@ -136,14 +136,14 @@ function EditorPage() {
         title="محرر النصوص والشارات"
         subtitle="اضغط على أي نص لتعديله، واسحبه لتحريكه"
         action={
-          <Button onClick={exportPng} disabled={busy}>
+          <Button data-tour="editor-export" onClick={exportPng} disabled={busy}>
             <Download className="h-4 w-4" /> تنزيل PNG
           </Button>
         }
       />
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
-        <div>
+        <div data-tour="editor-stage">
           <div
             ref={stage}
             onPointerMove={onMove}
@@ -183,7 +183,7 @@ function EditorPage() {
           </div>
         </div>
 
-        <div className="space-y-4">
+        <div data-tour="editor-controls" className="space-y-4">
           <Card className="space-y-3">
             <Label>الخلفية</Label>
             <input ref={fileRef} type="file" accept="image/*" hidden onChange={(e) => onFile(e.target.files?.[0])} />

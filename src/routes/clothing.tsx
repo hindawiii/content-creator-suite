@@ -131,7 +131,7 @@ function ClothingPage() {
     <StudioTabs />
     <PageHeader title="استوديو الملابس" subtitle="حوّل صورة قطعة واحدة إلى تصوير متجر بأسلوب المانيكان الخفي" />
     <div className="grid gap-6 lg:grid-cols-2">
-      <section className="min-w-0 space-y-4">
+      <section data-tour="clothing-product" className="min-w-0 space-y-4">
         <input ref={input} type="file" accept="image/png,image/jpeg,image/webp" hidden aria-label="صورة قطعة الملابس" onChange={(e) => { void upload(e.target.files?.[0]); e.target.value = ""; }} />
         {source ? <div className="overflow-hidden rounded-lg border border-border bg-surface">
           <img src={source.url} alt="قطعة الملابس الأصلية" className="aspect-[4/5] w-full object-contain" />
@@ -144,7 +144,7 @@ function ClothingPage() {
         <p className="text-sm leading-6 text-muted-foreground">تُرسل صورة القطعة ووصف الإخراج مباشرة من متصفحك إلى Gemini عند التوليد. راجع النتيجة: الذكاء الاصطناعي قد يغيّر تفصيلًا رغم تعليمات الحفاظ عليه.</p>
       </section>
 
-      <section className="min-w-0 space-y-5">
+      <section data-tour="clothing-settings" className="min-w-0 space-y-5">
         <fieldset disabled={busy} className="space-y-5 disabled:opacity-70">
           <legend className="mb-3 text-lg font-bold">إعداد التصوير</legend>
           <label className="block space-y-2"><span>الخلفية</span><Select aria-label="خلفية تصوير الملابس" value={background} onChange={(e) => setBackground(e.target.value as GhostBackground)}>{GHOST_BACKGROUNDS.map((item) => <option key={item.key} value={item.key}>{item.label}</option>)}</Select></label>
@@ -162,7 +162,7 @@ function ClothingPage() {
       </section>
     </div>
 
-    {results.length > 0 && <section className="mt-8 border-t border-border pt-6"><h2 className="mb-4 text-xl font-bold">صور الملابس المحفوظة</h2>
+    {results.length > 0 && <section data-tour="clothing-results" className="mt-8 border-t border-border pt-6"><h2 className="mb-4 text-xl font-bold">صور الملابس المحفوظة</h2>
       <div className="grid gap-5 sm:grid-cols-2">{results.map((result) => <article key={result.id} className="min-w-0 overflow-hidden rounded-lg border border-border bg-surface">
         <img src={result.url} alt="نتيجة تصوير الملابس بالمانيكان الخفي" className="aspect-[4/5] w-full object-contain" />
         <div className="flex flex-wrap gap-2 p-3">

@@ -203,7 +203,7 @@ function ImagePage() {
       </div>
 
       <div className="grid gap-5 lg:grid-cols-2">
-        <Card>
+        <Card data-tour="image-settings">
           <div className="space-y-4">
             <div>
               <Label>وصف الصورة</Label>
@@ -355,7 +355,7 @@ function ImagePage() {
           </div>
         </Card>
 
-        <Card>
+        <Card data-tour="image-results">
           <div className="mb-3 flex items-center gap-2">
             <ImageIcon className="h-4 w-4 text-accent" />
             <span className="font-semibold">الدفعة الحالية</span>

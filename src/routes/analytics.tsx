@@ -136,7 +136,7 @@ function AnalyticsPage() {
       <PageHeader title="تحليلات الأداء" subtitle="أرقام حقيقية مبنية على نشاطك داخل التطبيق" />
 
       {isEmpty ? (
-        <Card className="text-center">
+        <Card data-tour="analytics-summary" className="text-center">
           <div className="text-4xl">📊</div>
           <h3 className="mt-3 font-bold">لا توجد بيانات بعد</h3>
           <p className="mt-2 text-sm text-muted-foreground">
@@ -159,7 +159,7 @@ function AnalyticsPage() {
         </Card>
       ) : (
         <>
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+          <div data-tour="analytics-summary" className="grid grid-cols-2 gap-3 md:grid-cols-4">
             {[
               { icon: FileText, label: "منشورات محفوظة", value: posts.length, color: "var(--primary)" },
               { icon: ImageIcon, label: "صور مولّدة", value: images.length, color: "var(--accent-2)" },
@@ -203,7 +203,7 @@ function AnalyticsPage() {
             </Card>
           </div>
 
-          <div className="mt-6 grid gap-5 lg:grid-cols-2">
+          <div data-tour="analytics-charts" className="mt-6 grid gap-5 lg:grid-cols-2">
             <Card>
               <h3 className="mb-4 font-bold">عمليات النشر حسب المنصة</h3>
               {byPlatform.length === 0 ? (

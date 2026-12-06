@@ -118,7 +118,7 @@ function AdsPage() {
     <StudioTabs />
     <PageHeader title="إعلانات المنتجات" />
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-      <section className="min-w-0 space-y-4">
+      <section data-tour="ads-product" className="min-w-0 space-y-4">
         <input ref={input} type="file" accept="image/*" hidden aria-label="صورة المنتج" onChange={(e) => { void upload(e.target.files?.[0]); e.target.value = ""; }} />
         {product ? <img src={cutout || product} alt="معاينة المنتج" className="aspect-square w-full rounded-lg bg-checker object-contain" /> :
           <div className="flex aspect-square flex-col items-center justify-center gap-4 border border-dashed border-border">
@@ -131,7 +131,7 @@ function AdsPage() {
           {cutout && <Button variant="ghost" disabled={busy} onClick={() => setCutout("")}>الصورة الأصلية</Button>}
         </div>}
       </section>
-      <section className="min-w-0 space-y-5">
+      <section data-tour="ads-settings" className="min-w-0 space-y-5">
         <fieldset disabled={busy} className="space-y-5 disabled:opacity-70">
           <legend className="mb-3 text-lg font-bold">إعداد الإعلان</legend>
           <label className="block space-y-2"><span>الخلفية</span><Select value={mode} onChange={(e) => setMode(e.target.value)}>
@@ -154,7 +154,7 @@ function AdsPage() {
         {busy && status.startsWith("إنشاء") && <Button variant="ghost" onClick={() => { stopped.current = true; setStatus("إيقاف بعد انتهاء الطلب الحالي…"); }}>إيقاف الطلبات التالية</Button>}
       </section>
     </div>
-    {results.length > 0 && <section className="mt-8 border-t border-border pt-6"><h2 className="mb-4 text-xl font-bold">تصاميم المنتجات</h2>
+    {results.length > 0 && <section data-tour="ads-results" className="mt-8 border-t border-border pt-6"><h2 className="mb-4 text-xl font-bold">تصاميم المنتجات</h2>
       <div className="grid gap-5 sm:grid-cols-2">{results.map((r) => <article key={r.id} className="min-w-0 overflow-hidden rounded-lg border border-border bg-surface">
         <img src={r.url} alt={r.title || "تصميم إعلان منتج"} className="aspect-square w-full object-contain" />
         <div className="flex flex-wrap gap-2 p-3"><Button onClick={() => navigate({ to: "/editor", search: { ad: r.id } })}><PenLine className="h-4 w-4" /> فتح المحرر</Button>

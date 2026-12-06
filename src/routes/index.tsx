@@ -191,7 +191,7 @@ export function Dashboard() {
         </Card>
       )}
 
-      <div className="grid grid-cols-2 gap-px overflow-hidden border-y border-border bg-border md:grid-cols-4 [&>*]:bg-background">
+      <div data-tour="home-stats" className="grid grid-cols-2 gap-px overflow-hidden border-y border-border bg-border md:grid-cols-4 [&>*]:bg-background">
         <Stat
           icon={FileText}
           label="إجمالي المنشورات"
@@ -221,7 +221,7 @@ export function Dashboard() {
         <RateLimitBar kind="image" />
       </div>
 
-      <section className="mt-6 overflow-hidden rounded-3xl border border-border bg-surface">
+      <section data-tour="home-actions" className="mt-6 overflow-hidden rounded-3xl border border-border bg-surface">
         <Link to="/write" className="group flex items-center gap-4 p-5 transition hover:bg-surface-elevated">
           <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full gradient-primary">
             <PenSquare className="h-6 w-6 text-primary-foreground" />
@@ -293,7 +293,7 @@ export function Dashboard() {
         </div>
       )}
 
-      <div className="mt-8">
+      <div data-tour="home-activity" className="mt-8">
         <div className="mb-3 flex items-center justify-between">
           <h2 className="text-lg font-bold">آخر النشاط</h2>
           <Link to="/library">

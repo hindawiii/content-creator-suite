@@ -22,6 +22,7 @@ import {
 } from "@/utils/prompts";
 import { localFallback } from "@/utils/fallbacks";
 import type { Platform, Tone, Dialect } from "@/lib/store";
+import { buildAssistantPrompt, type SectionGuide } from "@/lib/assistantGuide";
 
 async function runModel(
   modelId: string,
@@ -299,4 +300,14 @@ export function useImageGenerator() {
     }
   }, []);
   return { generate, loading };
+}
+
+export async function askPostOnAssistant(
+  question: string,
+  guide: SectionGuide,
+): Promise<{ text: string; source: "groq" | "together"; model: string }> {
+  const { system, userPrompt } = buildAssistantPrompt(question, guide);
+  const result = await callChain(userPrompt, system, "rewrite");
+  if (result.source === "fallback") throw new Error("assistant_provider_failed");
+  return { text: result.text.trim(), source: result.source, model: result.model };
 }

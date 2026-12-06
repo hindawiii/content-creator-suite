@@ -70,7 +70,7 @@ function LibraryPage() {
         }
       />
 
-      <Card className="mb-4">
+      <Card data-tour="library-filters" className="mb-4">
         <div className="flex flex-col gap-3 md:flex-row md:items-center">
           <div className="relative flex-1">
             <Search className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -115,7 +115,7 @@ function LibraryPage() {
       </Card>
 
       {filtered.length === 0 ? (
-        <Card>
+        <Card data-tour="library-items">
           <div className="flex flex-col items-center gap-3 py-10 text-center">
             <FileText className="h-10 w-10 text-accent opacity-60" />
             <p className="text-sm text-muted-foreground">
@@ -131,7 +131,7 @@ function LibraryPage() {
           </div>
         </Card>
       ) : (
-        <div className="grid gap-3 md:grid-cols-2">
+        <div data-tour="library-items" className="grid gap-3 md:grid-cols-2">
           {filtered.map((p) => {
             const m = PLATFORM_META[p.platform as Platform];
             const toneLabel = TONE_META[p.tone as Tone] ?? p.tone;

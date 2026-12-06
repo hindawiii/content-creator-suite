@@ -170,7 +170,7 @@ function ToolsPage() {
       />
 
       {/* Tool switcher */}
-      <div role="tablist" aria-label="اختر الأداة" className="mb-5 grid grid-cols-3 gap-2">
+      <div data-tour="tools-switcher" role="tablist" aria-label="اختر الأداة" className="mb-5 grid grid-cols-3 gap-2">
         {TOOLS.map((t) => {
           const active = tool === t.key;
           const Icon = t.icon;
@@ -195,7 +195,7 @@ function ToolsPage() {
       </div>
 
       <div className="grid gap-5 lg:grid-cols-2">
-        <Card>
+        <Card data-tour="tools-settings">
           <div className="space-y-4">
             {/* Upload */}
             <div
@@ -390,7 +390,7 @@ function ToolsPage() {
           </div>
         </Card>
 
-        <Card>
+        <Card data-tour="tools-result">
           <div className="mb-3 flex items-center justify-between gap-2">
             <span className="font-semibold">النتيجة</span>
             {result && <Badge tone="success">{result.filename.split(".").pop()?.toUpperCase()}</Badge>}

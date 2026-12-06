@@ -191,7 +191,7 @@ function WritePage() {
       </div>
 
       <div className="grid gap-5 lg:grid-cols-2">
-        <Card>
+        <Card data-tour="write-generator">
           <div className="space-y-4">
             <div>
               <Label>المنصة</Label>
@@ -320,7 +320,7 @@ function WritePage() {
           </div>
         </Card>
 
-        <Card>
+        <Card data-tour="write-result">
           <div className="mb-3 flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <PenLine className="h-4 w-4 text-accent" />

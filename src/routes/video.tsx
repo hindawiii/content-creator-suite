@@ -163,10 +163,10 @@ function VideoPage() {
         </div>
       </div>
 
-      <VideoAdBuilder aspect={aspect} disabled={loading} onApply={(text) => { setPrompt(text); toast.success("تم وضع وصف الإعلان؛ راجعه ثم اضغط توليد الفيديو"); }} />
+      <div data-tour="video-presets"><VideoAdBuilder aspect={aspect} disabled={loading} onApply={(text) => { setPrompt(text); toast.success("تم وضع وصف الإعلان؛ راجعه ثم اضغط توليد الفيديو"); }} /></div>
 
       <div className="grid gap-5 lg:grid-cols-2">
-        <Card>
+        <Card data-tour="video-settings">
           <div className="space-y-4">
             <div>
               <Label>وصف الفيديو</Label>
@@ -229,7 +229,7 @@ function VideoPage() {
           </div>
         </Card>
 
-        <Card>
+        <Card data-tour="video-result">
           <div className="mb-3 flex items-center gap-2">
             <Video className="h-4 w-4 text-accent" />
             <span className="font-semibold">النتيجة</span>

@@ -18,6 +18,7 @@ import { useScheduleAlerts } from "@/hooks/useScheduleAlerts";
 import { Button } from "@/components/ui";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import logo from "@/assets/post-on-logo.png";
+import { PostOnAssistant } from "@/components/PostOnAssistant";
 
 const nav = [
   { to: "/", label: "الرئيسية", icon: LayoutDashboard },
@@ -178,6 +179,7 @@ export function AppLayout({ children }: { children?: ReactNode }) {
           </div>
         </DialogContent>
       </Dialog>
+      <PostOnAssistant />
     </div>
   );
 }
