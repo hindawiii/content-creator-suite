@@ -2,6 +2,7 @@ import { describe, expect, it } from "bun:test";
 import {
   answerAssistantLocally,
   buildAssistantPrompt,
+  getAssistantNextAction,
   getSectionGuide,
 } from "../src/lib/assistantGuide";
 

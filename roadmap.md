@@ -1,4 +1,8 @@
 # Roadmap
+- [ ] Luxe Phase 1: premium responsive assistant, structured answers and direct section actions
+- [ ] Luxe Phase 2: remove duplicate navigation entries and shorten technical/help copy
+- [ ] Luxe Phase 3: refine surfaces, content-first workspaces and Cairo typography hierarchy
+- [ ] Luxe Phase 4: end-to-end feature verification and mobile/desktop visual checks
 - [x] Phase 1: optional account (email + Google), profile name/photo, cloud sync of local data, real admin role check
 - [x] Phase 2: keep generated videos permanently (Puter temp links), test real video generation
 - [x] Phase 3: schedule reminders that fire with the app closed

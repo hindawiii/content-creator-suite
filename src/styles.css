@@ -48,6 +48,8 @@
   --text-base--line-height: 1.8;
   --shadow-glow: none;
   --shadow-card: 0 4px 16px -8px var(--overlay);
+  --shadow-assistant: 0 10px 28px -12px color-mix(in oklab, var(--primary) 65%, transparent);
+  --shadow-assistant-panel: 0 24px 70px -20px var(--overlay);
 }
 
 :root {

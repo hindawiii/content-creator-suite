@@ -1,18 +1,41 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import {
+  Fragment,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type FormEvent,
+  type KeyboardEvent,
+  type ReactNode,
+} from "react";
 import { useRouterState } from "@tanstack/react-router";
 import {
+  ArrowLeft,
   Bot,
+  Check,
   ChevronLeft,
   ChevronRight,
   LoaderCircle,
   Map,
   MessageCircleQuestion,
+  RotateCcw,
   Send,
   X,
 } from "lucide-react";
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import { Button, Input } from "@/components/ui";
-import { answerAssistantLocally, getSectionGuide, type TourStep } from "@/lib/assistantGuide";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetTitle,
+} from "@/components/ui/sheet";
+import { Button, Textarea } from "@/components/ui";
+import {
+  answerAssistantLocally,
+  getAssistantNextAction,
+  getSectionGuide,
+  type AssistantAction,
+  type TourStep,
+} from "@/lib/assistantGuide";
 import { askPostOnAssistant } from "@/hooks/useAI";
 import { settingsStore } from "@/services/storage";
 
@@ -21,6 +44,7 @@ interface ChatMessage {
   role: "user" | "assistant";
   text: string;
   source?: "ai" | "local";
+  action?: AssistantAction;
 }
 
 interface TargetRect {
@@ -38,12 +62,119 @@ const rectFor = (selector: string): TargetRect | null => {
   return { top: rect.top, left: rect.left, width: rect.width, height: rect.height };
 };
 
+function inlineFormat(text: string): ReactNode {
+  return text.split(/(\*\*[^*]+\*\*)/g).map((part, index) =>
+    part.startsWith("**") && part.endsWith("**") ? (
+      <strong key={index} className="font-bold text-foreground">
+        {part.slice(2, -2)}
+      </strong>
+    ) : (
+      <Fragment key={index}>{part}</Fragment>
+    ),
+  );
+}
+
+function AssistantMessageBody({ text }: { text: string }) {
+  const blocks: ReactNode[] = [];
+  let paragraph: string[] = [];
+  let bullets: string[] = [];
+  let numbered: string[] = [];
+
+  const flushParagraph = () => {
+    if (!paragraph.length) return;
+    const content = paragraph.join(" ");
+    blocks.push(
+      <p key={`p-${blocks.length}`} className="leading-7">
+        {inlineFormat(content)}
+      </p>,
+    );
+    paragraph = [];
+  };
+  const flushBullets = () => {
+    if (!bullets.length) return;
+    const items = [...bullets];
+    blocks.push(
+      <ul key={`ul-${blocks.length}`} className="space-y-2">
+        {items.map((item, index) => (
+          <li key={index} className="flex items-start gap-2 leading-7">
+            <span aria-hidden="true" className="mt-3 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
+            <span>{inlineFormat(item)}</span>
+          </li>
+        ))}
+      </ul>,
+    );
+    bullets = [];
+  };
+  const flushNumbered = () => {
+    if (!numbered.length) return;
+    const items = [...numbered];
+    blocks.push(
+      <ol key={`ol-${blocks.length}`} className="space-y-2">
+        {items.map((item, index) => (
+          <li key={index} className="flex items-start gap-2.5 leading-7">
+            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary/15 text-xs font-bold text-primary">
+              {(index + 1).toLocaleString("ar")}
+            </span>
+            <span>{inlineFormat(item)}</span>
+          </li>
+        ))}
+      </ol>,
+    );
+    numbered = [];
+  };
+  const flushLists = () => {
+    flushBullets();
+    flushNumbered();
+  };
+
+  for (const rawLine of text.split("\n")) {
+    const line = rawLine.trim();
+    if (!line) {
+      flushParagraph();
+      flushLists();
+      continue;
+    }
+    const heading = line.match(/^(?:#{1,3}\s+|\*\*)(.+?)(?:\*\*)?$/);
+    if (heading?.[1] && (line.startsWith("#") || line.startsWith("**"))) {
+      flushParagraph();
+      flushLists();
+      blocks.push(
+        <h3 key={`h-${blocks.length}`} className="pt-1 text-base font-bold text-foreground">
+          {heading[1]}
+        </h3>,
+      );
+      continue;
+    }
+    const bullet = line.match(/^[•*-]\s+(.+)$/);
+    if (bullet?.[1]) {
+      flushParagraph();
+      flushNumbered();
+      bullets.push(bullet[1]);
+      continue;
+    }
+    const number = line.match(/^\d+[.)]\s+(.+)$/);
+    if (number?.[1]) {
+      flushParagraph();
+      flushBullets();
+      numbered.push(number[1]);
+      continue;
+    }
+    flushLists();
+    paragraph.push(line);
+  }
+  flushParagraph();
+  flushLists();
+
+  return <div className="space-y-3 text-sm text-foreground">{blocks}</div>;
+}
+
 export function PostOnAssistant() {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const guide = useMemo(() => getSectionGuide(pathname), [pathname]);
   const [open, setOpen] = useState(false);
   const [question, setQuestion] = useState("");
   const [busy, setBusy] = useState(false);
+  const [aiAvailable, setAiAvailable] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [tourSteps, setTourSteps] = useState<TourStep[]>([]);
   const [tourIndex, setTourIndex] = useState(0);
@@ -59,6 +190,12 @@ export function PostOnAssistant() {
     setTourIndex(0);
     setTargetRect(null);
   }, [pathname]);
+
+  useEffect(() => {
+    if (open) {
+      setAiAvailable(!!(settingsStore.getGroqKey() || settingsStore.getTogetherKey()));
+    }
+  }, [open]);
 
   useEffect(() => {
     if (open)
@@ -108,6 +245,22 @@ export function PostOnAssistant() {
     setTourSteps(available.length ? available : [guide.steps[0]!]);
   }
 
+  function goToAction(action: AssistantAction) {
+    setOpen(false);
+    window.setTimeout(() => {
+      const target = document.querySelector<HTMLElement>(action.selector);
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      target?.scrollIntoView({
+        block: "center",
+        inline: "nearest",
+        behavior: reduceMotion ? "auto" : "smooth",
+      });
+      if (target?.matches("button, a, input, textarea, select, [tabindex]")) {
+        target.focus({ preventScroll: true });
+      }
+    }, 250);
+  }
+
   async function ask(text: string) {
     const clean = text.trim().slice(0, 500);
     if (!clean || busy) return;
@@ -115,12 +268,13 @@ export function PostOnAssistant() {
     setQuestion("");
     setBusy(true);
     const hasTextKey = !!(settingsStore.getGroqKey() || settingsStore.getTogetherKey());
+    const action = getAssistantNextAction(clean, pathname) ?? undefined;
     try {
       if (!hasTextKey) throw new Error("local_guide");
       const answer = await askPostOnAssistant(clean, guide);
       setMessages((items) => [
         ...items,
-        { id: crypto.randomUUID(), role: "assistant", text: answer.text, source: "ai" },
+        { id: crypto.randomUUID(), role: "assistant", text: answer.text, source: "ai", action },
       ]);
     } catch {
       setMessages((items) => [
@@ -130,6 +284,7 @@ export function PostOnAssistant() {
           role: "assistant",
           text: answerAssistantLocally(clean, guide),
           source: "local",
+          action,
         },
       ]);
     } finally {
@@ -140,6 +295,13 @@ export function PostOnAssistant() {
   function submit(event: FormEvent) {
     event.preventDefault();
     void ask(question);
+  }
+
+  function composerKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
+    if (event.key === "Enter" && !event.shiftKey) {
+      event.preventDefault();
+      void ask(question);
+    }
   }
 
   function trapTourFocus(event: KeyboardEvent<HTMLDivElement>) {
@@ -199,41 +361,66 @@ export function PostOnAssistant() {
         onClick={() => setOpen(true)}
         aria-label="فتح مساعد Post On"
         title="مساعد Post On"
-        className="fixed bottom-24 left-4 z-30 flex h-14 w-14 items-center justify-center rounded-full border border-accent/60 bg-primary text-primary-foreground shadow-[var(--shadow-card)] transition hover:opacity-90 md:bottom-6 md:left-6"
+        className="fixed bottom-24 left-4 z-30 flex h-14 items-center justify-center gap-2 rounded-full border border-primary/40 bg-primary px-4 text-primary-foreground shadow-[var(--shadow-assistant)] ring-4 ring-primary/10 transition hover:-translate-y-0.5 hover:opacity-95 md:bottom-6 md:left-6 md:px-5"
       >
-        <MessageCircleQuestion className="h-7 w-7" />
+        <MessageCircleQuestion className="h-6 w-6" />
+        <span className="hidden text-sm font-bold md:inline">اسأل Post On</span>
       </button>
 
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent
+      <Sheet open={open} onOpenChange={setOpen}>
+        <SheetContent
+          side="bottom"
           dir="rtl"
-          className="grid h-[85dvh] w-[calc(100%-2rem)] max-w-md grid-rows-[auto_auto_minmax(0,1fr)_auto] gap-0 overflow-hidden rounded-2xl p-0"
+          className="assistant-sheet flex h-[92dvh] w-full max-w-none flex-col gap-0 overflow-hidden rounded-t-3xl border-border/70 bg-background p-0 shadow-[var(--shadow-assistant-panel)] md:inset-y-0 md:left-0 md:right-auto md:h-dvh md:w-[440px] md:rounded-none md:rounded-r-3xl md:border-l md:border-t-0 [&>button]:left-4 [&>button]:right-auto [&>button]:top-5 [&>button]:flex [&>button]:h-11 [&>button]:w-11 [&>button]:items-center [&>button]:justify-center [&>button]:rounded-xl [&>button]:opacity-100 [&>button]:hover:bg-surface-elevated"
         >
-          <div className="border-b border-border p-5 pl-14">
-            <DialogTitle className="flex items-center gap-2 text-xl font-bold">
-              <Bot className="h-6 w-6 text-accent" /> مساعد Post On
-            </DialogTitle>
-            <DialogDescription className="mt-1">
-              اسأل عن «{guide.name}» أو ابدأ جولة إرشادية على عناصر الصفحة.
-            </DialogDescription>
-          </div>
+          <header className="shrink-0 px-5 pb-5 pt-5 pl-20">
+            <div className="flex items-center gap-3">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-[var(--shadow-assistant)]">
+                <Bot className="h-6 w-6" />
+              </div>
+              <div className="min-w-0">
+                <SheetTitle className="text-xl font-bold">مساعد Post On</SheetTitle>
+                <SheetDescription className="mt-0.5 text-sm">
+                  إرشاد ذكي، وخطوة تالية واضحة.
+                </SheetDescription>
+              </div>
+            </div>
+          </header>
 
-          <div className="border-b border-border p-4">
-            <Button onClick={startTour} className="w-full">
-              <Map className="h-5 w-5" /> أرشدني في هذه الصفحة
-            </Button>
-            <div className="mt-3 flex flex-wrap gap-2" aria-label="أسئلة جاهزة">
-              {guide.suggestions.map((suggestion) => (
-                <button
-                  key={suggestion}
-                  type="button"
-                  disabled={busy}
-                  onClick={() => void ask(suggestion)}
-                  className="min-h-10 rounded-full border border-border bg-surface px-3 py-1.5 text-sm text-muted-foreground transition hover:border-accent hover:text-foreground disabled:opacity-60"
+          <div className="flex shrink-0 items-center justify-between gap-3 border-y border-border/60 bg-surface/50 px-5 py-2.5">
+            <div className="flex min-w-0 items-center gap-2 text-sm">
+              <span
+                aria-hidden="true"
+                className={`h-2 w-2 shrink-0 rounded-full ${aiAvailable ? "bg-success" : "bg-primary"}`}
+              />
+              <span className="truncate font-semibold">{guide.name}</span>
+              <span className="hidden text-muted-foreground sm:inline">·</span>
+              <span
+                className="hidden truncate text-muted-foreground sm:inline"
+                title={
+                  aiAvailable
+                    ? "يُرسل سؤالك ووصف القسم فقط إلى مزود النصوص المفعّل"
+                    : "إجابات من دليل التطبيق، ولا تُرسل بياناتك إلى مزود خارجي"
+                }
+              >
+                {aiAvailable ? "ذكاء اصطناعي متصل" : "دليل محلي"}
+              </span>
+            </div>
+            <div className="flex shrink-0 items-center gap-1">
+              {messages.length > 0 && (
+                <Button
+                  variant="ghost"
+                  onClick={() => setMessages([])}
+                  aria-label="بدء محادثة جديدة"
+                  title="محادثة جديدة"
+                  className="min-h-10 px-2.5"
                 >
-                  {suggestion}
-                </button>
-              ))}
+                  <RotateCcw className="h-4 w-4" />
+                </Button>
+              )}
+              <Button variant="ghost" onClick={startTour} className="min-h-10 px-2.5 text-primary">
+                <Map className="h-4 w-4" /> أرشدني
+              </Button>
             </div>
           </div>
 
@@ -242,63 +429,120 @@ export function PostOnAssistant() {
             role="log"
             aria-live="polite"
             aria-label="محادثة المساعد"
-            className="min-h-32 flex-1 space-y-3 overflow-y-auto p-4"
+            className="min-h-0 flex-1 overflow-y-auto px-5 py-5"
           >
             {messages.length === 0 && (
-              <div className="rounded-xl bg-surface-elevated p-4 text-sm text-muted-foreground">
-                أهلًا! أستطيع شرح أدوات هذا القسم وخطوات العمل. عند عدم توفر مفتاح نصوص سأستخدم دليل
-                Post On المحلي.
-              </div>
-            )}
-            {messages.map((message) => (
-              <div
-                key={message.id}
-                className={`max-w-[92%] rounded-xl px-3.5 py-2.5 text-sm ${message.role === "user" ? "mr-auto bg-primary text-primary-foreground" : "ml-auto bg-surface-elevated text-foreground"}`}
-              >
-                <p className="whitespace-pre-wrap">{message.text}</p>
-                {message.role === "assistant" && (
-                  <div className="mt-1 text-xs text-muted-foreground">
-                    {message.source === "ai" ? "رد بالذكاء الاصطناعي" : "من دليل Post On المحلي"}
+              <div className="flex min-h-full flex-col justify-center py-4">
+                <div className="max-w-sm">
+                  <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
+                    <span className="h-1.5 w-1.5 rounded-full bg-primary" />
+                    مساعدك في {guide.name}
                   </div>
-                )}
-              </div>
-            ))}
-            {busy && (
-              <div role="status" className="flex items-center gap-2 text-sm text-muted-foreground">
-                <LoaderCircle className="h-4 w-4 animate-spin" /> جارٍ إعداد الإجابة…
+                  <h2 className="text-2xl font-bold leading-relaxed">ما الذي تريد إنجازه؟</h2>
+                  <p className="mt-2 text-sm leading-7 text-muted-foreground">{guide.summary}</p>
+                  <ul className="mt-5 space-y-2.5">
+                    {guide.capabilities.slice(0, 3).map((capability) => (
+                      <li key={capability} className="flex items-start gap-2.5 text-sm leading-6">
+                        <Check className="mt-1 h-4 w-4 shrink-0 text-primary" />
+                        <span>{capability}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <div className="mt-7">
+                  <p className="mb-3 text-xs font-semibold text-muted-foreground">ابدأ بسؤال</p>
+                  <div className="flex flex-wrap gap-2" aria-label="أسئلة جاهزة">
+                    {guide.suggestions.map((suggestion) => (
+                      <button
+                        key={suggestion}
+                        type="button"
+                        disabled={busy}
+                        onClick={() => void ask(suggestion)}
+                        className="min-h-11 rounded-xl border border-border/70 bg-surface px-3.5 py-2 text-right text-sm font-semibold text-foreground transition hover:border-primary/60 hover:bg-surface-elevated disabled:opacity-60"
+                      >
+                        {suggestion}
+                      </button>
+                    ))}
+                  </div>
+                </div>
               </div>
             )}
+
+            <div className="space-y-5">
+              {messages.map((message) =>
+                message.role === "user" ? (
+                  <div
+                    key={message.id}
+                    className="mr-auto max-w-[88%] rounded-2xl rounded-tr-md bg-primary px-4 py-3 text-sm leading-7 text-primary-foreground"
+                  >
+                    <p className="whitespace-pre-wrap">{message.text}</p>
+                  </div>
+                ) : (
+                  <article key={message.id} className="flex gap-3">
+                    <div className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-primary/12 text-primary">
+                      <Bot className="h-4 w-4" />
+                    </div>
+                    <div className="min-w-0 flex-1 rounded-2xl rounded-tr-md bg-surface px-4 py-3.5">
+                      <AssistantMessageBody text={message.text} />
+                      <div className="mt-3 flex items-center justify-between gap-3 border-t border-border/50 pt-2.5">
+                        <span className="text-xs text-muted-foreground">
+                          {message.source === "ai" ? "إجابة ذكية" : "دليل Post On"}
+                        </span>
+                        {message.action && (
+                          <Button
+                            variant="ghost"
+                            onClick={() => goToAction(message.action!)}
+                            className="min-h-9 px-2 py-1 text-xs text-primary"
+                          >
+                            {message.action.label}
+                            <ArrowLeft className="h-4 w-4" />
+                          </Button>
+                        )}
+                      </div>
+                    </div>
+                  </article>
+                ),
+              )}
+              {busy && (
+                <div role="status" className="flex items-center gap-3 px-1 text-sm text-muted-foreground">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary/12 text-primary">
+                    <LoaderCircle className="h-4 w-4 animate-spin" />
+                  </span>
+                  أرتّب لك الخطوة الأنسب…
+                </div>
+              )}
+            </div>
           </div>
 
-          <form onSubmit={submit} className="border-t border-border p-4">
+          <form onSubmit={submit} className="shrink-0 border-t border-border/70 bg-surface/60 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
             <label htmlFor="assistant-question" className="sr-only">
               سؤالك لمساعد Post On
             </label>
-            <div className="flex items-center gap-2">
-              <Input
+            <div className="flex items-end gap-2 rounded-2xl border border-border/80 bg-surface-elevated p-2 focus-within:border-primary/70 focus-within:ring-2 focus-within:ring-primary/20">
+              <Textarea
                 id="assistant-question"
                 value={question}
                 onChange={(event) => setQuestion(event.target.value)}
+                onKeyDown={composerKeyDown}
                 maxLength={500}
+                rows={1}
                 placeholder={`اسأل عن ${guide.name}…`}
                 disabled={busy}
+                className="max-h-32 min-h-11 flex-1 resize-none border-0 bg-transparent px-2 py-2 text-sm shadow-none focus:border-0 focus:ring-0"
               />
               <Button
                 type="submit"
                 disabled={busy || !question.trim()}
                 aria-label="إرسال السؤال"
-                className="shrink-0 px-3"
+                className="h-11 w-11 shrink-0 rounded-xl px-0"
               >
                 <Send className="h-5 w-5" />
               </Button>
             </div>
-            <p className="mt-2 text-xs text-muted-foreground">
-              عند استخدام الذكاء الاصطناعي يُرسل سؤالك ووصف القسم إلى مزود النصوص المفعّل، دون محتوى
-              منشوراتك.
-            </p>
+            <p className="mt-2 px-1 text-xs text-muted-foreground">Enter للإرسال · Shift + Enter لسطر جديد</p>
           </form>
-        </DialogContent>
-      </Dialog>
+        </SheetContent>
+      </Sheet>
 
       {tourActive && paddedRect && currentStep && (
         <>
@@ -334,7 +578,7 @@ export function PostOnAssistant() {
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none fixed z-[81] rounded-lg border-2 border-accent"
+            className="pointer-events-none fixed z-[81] rounded-xl border-2 border-primary shadow-[var(--shadow-assistant)]"
             style={paddedRect}
           />
           <div
@@ -346,12 +590,12 @@ export function PostOnAssistant() {
             tabIndex={-1}
             onKeyDown={trapTourFocus}
             dir="rtl"
-            className="fixed z-[82] max-h-[46dvh] overflow-y-auto rounded-2xl border border-accent/50 bg-surface p-5 text-foreground shadow-[var(--shadow-card)] outline-none"
+            className="fixed z-[82] max-h-[46dvh] overflow-y-auto rounded-2xl border border-primary/40 bg-surface p-5 text-foreground shadow-[var(--shadow-assistant-panel)] outline-none"
             style={tooltipStyle}
           >
             <div className="flex items-start justify-between gap-3">
               <div>
-                <div className="text-xs font-semibold text-accent">
+                <div className="text-xs font-semibold text-primary">
                   {(tourIndex + 1).toLocaleString("ar")} من {tourSteps.length.toLocaleString("ar")}
                 </div>
                 <h2 id="tour-title" className="mt-1 text-lg font-bold">
@@ -362,12 +606,18 @@ export function PostOnAssistant() {
                 type="button"
                 onClick={closeTour}
                 aria-label="إنهاء الجولة"
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-surface-elevated hover:text-foreground"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-muted-foreground hover:bg-surface-elevated hover:text-foreground"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
-            <p id="tour-description" className="mt-2 text-sm leading-7 text-muted-foreground">
+            <div className="mt-3 h-1 overflow-hidden rounded-full bg-surface-elevated" aria-hidden="true">
+              <div
+                className="h-full rounded-full bg-primary transition-all"
+                style={{ width: `${((tourIndex + 1) / tourSteps.length) * 100}%` }}
+              />
+            </div>
+            <p id="tour-description" className="mt-3 text-sm leading-7 text-muted-foreground">
               {currentStep.description}
             </p>
             <div className="mt-4 flex items-center justify-between gap-2">

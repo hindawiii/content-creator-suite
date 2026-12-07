@@ -13,6 +13,11 @@ export interface SectionGuide {
   steps: readonly TourStep[];
 }
 
+export interface AssistantAction {
+  label: string;
+  selector: string;
+}
+
 const intro = (name: string, summary: string): TourStep => ({
   selector: "main h1",
   title: name,
