@@ -1,7 +1,27 @@
 import { describe, expect, it } from "bun:test";
-import { answerAssistantLocally, buildAssistantPrompt, getSectionGuide } from "../src/lib/assistantGuide";
+import {
+  answerAssistantLocally,
+  buildAssistantPrompt,
+  getSectionGuide,
+} from "../src/lib/assistantGuide";
 
-const paths = ["/", "/write", "/image", "/tools", "/editor", "/ads", "/clothing", "/video", "/library", "/publish", "/schedule", "/analytics", "/settings", "/privacy", "/terms"];
+const paths = [
+  "/",
+  "/write",
+  "/image",
+  "/tools",
+  "/editor",
+  "/ads",
+  "/clothing",
+  "/video",
+  "/library",
+  "/publish",
+  "/schedule",
+  "/analytics",
+  "/settings",
+  "/privacy",
+  "/terms",
+];
 
 describe("Post On assistant guide", () => {
   it("provides a specific guide and real spotlight steps for every content section", () => {
@@ -9,7 +29,11 @@ describe("Post On assistant guide", () => {
       const guide = getSectionGuide(path);
       expect(guide.name).not.toBe("Post On");
       expect(guide.steps.length).toBeGreaterThan(0);
-      expect(guide.steps.every((step) => step.selector === "main h1" || step.selector.startsWith('[data-tour="'))).toBe(true);
+      expect(
+        guide.steps.every(
+          (step) => step.selector === "main h1" || step.selector.startsWith('[data-tour="'),
+        ),
+      ).toBe(true);
     }
   });
 
