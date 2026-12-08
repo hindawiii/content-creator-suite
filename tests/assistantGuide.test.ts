@@ -44,6 +44,25 @@ describe("Post On assistant guide", () => {
     expect(answer).toContain("توليد المنشور");
   });
 
+  it("answers a carousel question with its specific local guidance", () => {
+    const answer = answerAssistantLocally("كيف أصنع كاروسيل؟", getSectionGuide("/write"));
+    expect(answer).toContain("تطوير المنشور");
+    expect(answer).toContain("شرائح كاروسيل");
+  });
+
+  it("links a carousel question to the writing studio controls", () => {
+    const action = getAssistantNextAction("كيف أصنع كاروسيل؟", "/write");
+    expect(action).toEqual({
+      label: "انتقل إلى تطوير المنشور",
+      selector: '[data-tour="writing-studio"]',
+    });
+  });
+
+  it("does not imply automatic publishing in local answers", () => {
+    const answer = answerAssistantLocally("هل النشر تلقائي؟", getSectionGuide("/publish"));
+    expect(answer).toContain("الجدولة تذكّرك ولا تنشر تلقائيًا");
+  });
+
   it("grounds AI answers in the section and forbids automatic publishing claims", () => {
     const prompt = buildAssistantPrompt("هل ينشر تلقائيًا؟", getSectionGuide("/publish"));
     expect(prompt.system).toContain("لا تدّعِ أن النشر آلي");

@@ -22,12 +22,7 @@ import {
   Send,
   X,
 } from "lucide-react";
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetTitle,
-} from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { Button, Textarea } from "@/components/ui";
 import {
   answerAssistantLocally,
@@ -44,7 +39,7 @@ interface ChatMessage {
   role: "user" | "assistant";
   text: string;
   source?: "ai" | "local";
-  action?: AssistantAction;
+  action?: AssistantAction | undefined;
 }
 
 interface TargetRect {
@@ -97,7 +92,10 @@ function AssistantMessageBody({ text }: { text: string }) {
       <ul key={`ul-${blocks.length}`} className="space-y-2">
         {items.map((item, index) => (
           <li key={index} className="flex items-start gap-2 leading-7">
-            <span aria-hidden="true" className="mt-3 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
+            <span
+              aria-hidden="true"
+              className="mt-3 h-1.5 w-1.5 shrink-0 rounded-full bg-primary"
+            />
             <span>{inlineFormat(item)}</span>
           </li>
         ))}
@@ -504,7 +502,10 @@ export function PostOnAssistant() {
                 ),
               )}
               {busy && (
-                <div role="status" className="flex items-center gap-3 px-1 text-sm text-muted-foreground">
+                <div
+                  role="status"
+                  className="flex items-center gap-3 px-1 text-sm text-muted-foreground"
+                >
                   <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary/12 text-primary">
                     <LoaderCircle className="h-4 w-4 animate-spin" />
                   </span>
@@ -514,7 +515,10 @@ export function PostOnAssistant() {
             </div>
           </div>
 
-          <form onSubmit={submit} className="shrink-0 border-t border-border/70 bg-surface/60 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+          <form
+            onSubmit={submit}
+            className="shrink-0 border-t border-border/70 bg-surface/60 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]"
+          >
             <label htmlFor="assistant-question" className="sr-only">
               سؤالك لمساعد Post On
             </label>
@@ -539,7 +543,9 @@ export function PostOnAssistant() {
                 <Send className="h-5 w-5" />
               </Button>
             </div>
-            <p className="mt-2 px-1 text-xs text-muted-foreground">Enter للإرسال · Shift + Enter لسطر جديد</p>
+            <p className="mt-2 px-1 text-xs text-muted-foreground">
+              Enter للإرسال · Shift + Enter لسطر جديد
+            </p>
           </form>
         </SheetContent>
       </Sheet>
@@ -611,7 +617,10 @@ export function PostOnAssistant() {
                 <X className="h-5 w-5" />
               </button>
             </div>
-            <div className="mt-3 h-1 overflow-hidden rounded-full bg-surface-elevated" aria-hidden="true">
+            <div
+              className="mt-3 h-1 overflow-hidden rounded-full bg-surface-elevated"
+              aria-hidden="true"
+            >
               <div
                 className="h-full rounded-full bg-primary transition-all"
                 style={{ width: `${((tourIndex + 1) / tourSteps.length) * 100}%` }}

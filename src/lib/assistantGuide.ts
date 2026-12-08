@@ -493,16 +493,72 @@ export function getSectionGuide(pathname: string): SectionGuide {
   return guides[pathname] ?? fallbackGuide;
 }
 
+const normalizeArabic = (value: string) =>
+  value
+    .toLowerCase()
+    .replace(/[أإآ]/g, "ا")
+    .replace(/[ً-ٟ]/g, "")
+    .replace(/[؟?.,!،:؛«»"']/g, " ");
+
+const ignoredWords = new Set([
+  "الي",
+  "الى",
+  "هذا",
+  "هذه",
+  "هنا",
+  "كيف",
+  "ماذا",
+  "هل",
+  "ما",
+  "من",
+  "عن",
+  "في",
+  "على",
+  "فائدة",
+  "اريد",
+  "أريد",
+]);
+
+function relevantGuideStep(question: string, guide: SectionGuide): TourStep | undefined {
+  const words = normalizeArabic(question)
+    .split(/\s+/)
+    .filter((word) => word.length > 2 && !ignoredWords.has(word));
+  if (!words.length) return undefined;
+
+  let best: { step: TourStep; score: number } | undefined;
+  for (const step of guide.steps) {
+    const haystack = normalizeArabic(`${step.title} ${step.description}`);
+    const score = words.reduce((total, word) => total + (haystack.includes(word) ? 1 : 0), 0);
+    if (score > 0 && (!best || score > best.score)) best = { step, score };
+  }
+  return best?.step;
+}
+
+export function getAssistantNextAction(question: string, pathname: string): AssistantAction | null {
+  const guide = getSectionGuide(pathname);
+  const step =
+    relevantGuideStep(question, guide) ??
+    guide.steps.find((item) => item.selector !== "main h1") ??
+    guide.steps[0];
+  return step ? { label: `انتقل إلى ${step.title}`, selector: step.selector } : null;
+}
+
 export function answerAssistantLocally(question: string, guide: SectionGuide): string {
   const q = question.trim();
+  if (/حفظ|احفظ|أحفظ|نسخة|تخزين|بياناتي/.test(q)) return guide.saveHint;
   if (/أول|ابدأ|ابدا|كيف أبدأ|كيف ابدا/.test(q)) {
     const first = guide.steps.find((step) => step.selector !== "main h1") ?? guide.steps[0];
-    return first
-      ? `ابدأ من «${first.title}»: ${first.description}\n\n${guide.saveHint}`
-      : guide.summary;
+    return first ? `**${first.title}**\n${first.description}\n\n${guide.saveHint}` : guide.summary;
   }
-  if (/حفظ|احفظ|أحفظ|نسخة|تخزين|بياناتي/.test(q)) return guide.saveHint;
-  return `${guide.summary}\n\nيمكنك هنا:\n${guide.capabilities.map((item) => `• ${item}`).join("\n")}\n\n${guide.saveHint}`;
+  if (
+    /تلقائي|آلي|الي/.test(q) &&
+    ["/publish", "/schedule"].some((path) => guides[path] === guide)
+  ) {
+    return guide.saveHint;
+  }
+  const relevant = relevantGuideStep(q, guide);
+  if (relevant) return `**${relevant.title}**\n${relevant.description}`;
+  return `${guide.summary}\n\n**يمكنك هنا**\n${guide.capabilities.map((item) => `• ${item}`).join("\n")}`;
 }
 
 export function buildAssistantPrompt(

@@ -1,4 +1,5 @@
 # Roadmap
+
 - [ ] Luxe Phase 1: premium responsive assistant, structured answers and direct section actions
 - [ ] Luxe Phase 2: remove duplicate navigation entries and shorten technical/help copy
 - [ ] Luxe Phase 3: refine surfaces, content-first workspaces and Cairo typography hierarchy
